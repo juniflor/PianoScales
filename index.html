@@ -9,8 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   :root{
-    --wall:#2b2140; --wall2:#352853; --floor:#6b3f2a;
+    --wall:#2b2140; --wall2:#352853;
     --ink:#fff6e0; --gold:#ffd35c; --red:#e8534a; --panel:#fff6e0; --panelink:#2b2140;
+    --pw:clamp(72px,16vw,150px);
   }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
@@ -20,32 +21,50 @@
     font-family:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;
     font-size:12px; line-height:1.7;
     display:flex; flex-direction:column; min-height:100vh;
+    padding-bottom:96px;
   }
+  main{flex:1}
 
-  .stage{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,4vw,56px);padding:36px 12px 0}
-  .teacher{display:flex;flex-direction:column;align-items:center;gap:12px;opacity:.7;transition:opacity .15s}
-  .photo{
-    position:relative;width:clamp(96px,26vw,230px);aspect-ratio:1;
-    border:4px solid #000;background:#fff;box-shadow:6px 6px 0 #000;overflow:hidden;
+  /* room */
+  .room{position:relative;padding-top:24px}
+  .floor{
+    position:absolute;left:0;right:0;bottom:0;top:calc(24px + var(--pw)*.95);
+    background:
+      linear-gradient(to bottom,rgba(0,0,0,.35),rgba(0,0,0,0) 40%),
+      repeating-linear-gradient(90deg,#7a4a2e 0 70px,#5e3621 70px 72px);
+    border-top:8px solid #000;
   }
+  .stage{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,6vw,90px);padding:0 12px}
+  .teacher:nth-child(1),.teacher:nth-child(3){margin-top:calc(var(--pw)*.25)}
+  .teacher{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.75;transition:opacity .15s}
+  .chair{display:flex;flex-direction:column;align-items:center}
+  .back{background:#7a1f2b;border:4px solid #000;padding:6px 6px 0;box-shadow:inset 0 0 0 3px #b8913a}
+  .photo{position:relative;width:var(--pw);aspect-ratio:1;border:3px solid #000;background:#fff;overflow:hidden}
   .photo img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
   .photo svg{position:absolute;inset:0;width:100%;height:100%;display:none}
-  .name{font-size:clamp(7px,1.8vw,9px);background:#000;padding:4px 8px;border:2px solid var(--ink);text-align:center}
+  .seat{width:calc(var(--pw) + 44px);height:auto;margin-top:-2px}
+  .name{font-size:clamp(6px,1.6vw,8px);background:#000;padding:4px 8px;border:2px solid var(--ink);text-align:center}
   .teacher.speaking{opacity:1}
   .teacher.speaking .photo{animation:hop .5s steps(2) infinite}
   .teacher.speaking .name{background:var(--gold);color:#000;border-color:#000}
-  @keyframes hop{50%{transform:translateY(-8px)}}
+  @keyframes hop{50%{transform:translateY(-6px)}}
 
   .teacher.angry{opacity:1}
-  .teacher.angry .photo{animation:shake .12s steps(2) infinite;border-color:#7a0000;box-shadow:6px 6px 0 #7a0000}
+  .teacher.angry .photo{animation:shake .12s steps(2) infinite}
+  .teacher.angry .back{background:#4d0a10}
   .teacher.angry .photo img{filter:sepia(.35) saturate(1.8) hue-rotate(-18deg) contrast(1.1)}
   .teacher.angry .photo::after{content:"";position:absolute;inset:0;background:rgba(220,30,20,.22);pointer-events:none}
   .teacher.angry .photo svg{display:block;z-index:2}
   .teacher.angry .name{background:var(--red);color:#fff;border-color:#000}
   @keyframes shake{0%{transform:translate(-3px,0)}100%{transform:translate(3px,-2px)}}
 
+  /* piano */
+  .piano-wrap{position:relative;width:min(660px,96vw);margin:10px auto 0}
+  .rug{position:absolute;left:4%;right:2%;bottom:-6px;height:44px;background:repeating-linear-gradient(90deg,#5a1f2b 0 16px,#6d2a38 16px 32px);border:4px solid #2a0a12;box-shadow:inset 0 0 0 3px #b8913a}
+  .piano{position:relative;display:block;width:100%;height:auto}
+
   .dialog{
-    width:min(760px,calc(100% - 24px));margin:30px auto 0;position:relative;
+    width:min(760px,calc(100% - 24px));margin:36px auto 0;position:relative;
     background:var(--panel);color:var(--panelink);
     border:4px solid #000;box-shadow:0 0 0 4px var(--panel),8px 8px 0 4px #000;
     padding:18px 18px 22px;min-height:132px;
@@ -54,35 +73,21 @@
   #line{font-size:clamp(11px,2.6vw,15px);line-height:1.9;margin:6px 0 0;min-height:5.7em}
   .scale{color:#b3261e}
 
-  .controls{width:min(760px,calc(100% - 24px));margin:30px auto 0;display:flex;flex-direction:column;gap:16px;align-items:center}
+  /* buttons */
   button{font:inherit;cursor:pointer;color:#000;border:4px solid #000;background:var(--gold);padding:12px 16px;box-shadow:0 6px 0 #000;transition:transform .05s,box-shadow .05s}
   button:hover{background:#ffe08a}
   button:active{transform:translateY(5px);box-shadow:0 1px 0 #000}
   button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 6px 0 #000}
-  .main-row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+  .main-row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;margin:30px 12px 0}
   #go{font-size:clamp(12px,3vw,16px);padding:18px 22px;background:var(--red);color:#fff}
   #go:hover{background:#f06a60}
   #skip{font-size:clamp(10px,2.4vw,13px);padding:16px 18px;background:#8fd1ff}
   #skip:hover{background:#b3e0ff}
-  .modes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-  .modes button{font-size:10px;background:#cfc4e6}
-  .modes button[aria-pressed="true"]{background:var(--gold)}
-  .status{font-size:9px;opacity:.9;text-align:center;min-height:1.7em}
-  .reset{font-size:9px;padding:8px 12px;background:#cfc4e6;box-shadow:0 4px 0 #000}
 
-  .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:min(460px,100%)}
-  .chip{font-size:8px;text-align:center;padding:6px 2px;border:3px solid #000;background:#4a3b6b;color:#fff6e0}
-  .chip.done{background:#58b36a;color:#000}
-  .chip.cur{background:var(--gold);color:#000}
-
-  .piano{display:flex;justify-content:center;margin-top:36px;height:84px;border-top:8px solid #000;background:var(--floor);position:relative}
-  .keys{display:flex;height:100%;width:min(760px,100%);position:relative}
-  .w{flex:1;background:#fff6e0;border-right:3px solid #000;height:100%}
-  .w.lit{background:var(--gold)}
-  .b{position:absolute;top:0;width:5.6%;height:58%;background:#000;transform:translateX(-50%)}
-  .b.lit{background:var(--red)}
-  main{flex:1}
+  .corner{position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:5}
+  .corner button{font-size:8px;padding:8px 10px;background:#cfc4e6;box-shadow:0 4px 0 #000;max-width:220px;text-align:right;line-height:1.5}
+  .corner button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 
   @media (prefers-reduced-motion:reduce){
     .teacher.speaking .photo,.teacher.angry .photo{animation:none}
@@ -92,11 +97,15 @@
 <body>
 
 <main>
-  <section class="stage" aria-label="Your piano teachers">
+  <div class="room">
+    <div class="floor"></div>
+    <section class="stage" aria-label="Your piano teachers, seated and watching">
     <div class="teacher" id="t0">
-      <div class="photo">
-        <img src="images/keiko.png" alt="Pixel-art portrait of teacher Keiko Sekino">
-        <svg viewBox="0 0 1254 1254" shape-rendering="crispEdges" aria-hidden="true">
+      <div class="chair">
+        <div class="back">
+          <div class="photo">
+            <img src="images/keiko.png" alt="Pixel-art portrait of teacher Keiko Sekino">
+            <svg viewBox="0 0 1254 1254" shape-rendering="crispEdges" aria-hidden="true">
           <ellipse cx="595" cy="675" rx="95" ry="38" fill="#f2c6a0"/>
           <path d="M510 705 Q595 640 685 700" fill="none" stroke="#5a1010" stroke-width="26" stroke-linecap="square"/>
           <polygon points="420,375 600,445 595,490 410,425" fill="#140a0a"/>
@@ -106,14 +115,23 @@
             <g stroke="#e8261c" stroke-width="18"><path d="M-14 -58 L-58 -58 L-58 -14"/><path d="M14 -58 L58 -58 L58 -14"/><path d="M-14 58 L-58 58 L-58 14"/><path d="M14 58 L58 58 L58 14"/></g>
           </g>
         </svg>
+          </div>
+        </div>
+        <svg class="seat" viewBox="0 0 60 28" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="0" width="7" height="16" fill="#3b2314"/><rect x="53" y="0" width="7" height="16" fill="#3b2314"/>
+          <rect x="3" y="8" width="54" height="9" fill="#9b2a3a"/><rect x="3" y="8" width="54" height="2" fill="#c4485a"/>
+          <rect x="3" y="17" width="54" height="2" fill="#000"/>
+          <rect x="7" y="19" width="5" height="9" fill="#3b2314"/><rect x="48" y="19" width="5" height="9" fill="#3b2314"/>
+        </svg>
       </div>
       <span class="name">Keiko Sekino</span>
     </div>
-
     <div class="teacher" id="t1">
-      <div class="photo">
-        <img src="images/kwan.png" alt="Pixel-art portrait of teacher Kwan Yi">
-        <svg viewBox="0 0 1254 1254" shape-rendering="crispEdges" aria-hidden="true">
+      <div class="chair">
+        <div class="back">
+          <div class="photo">
+            <img src="images/kwan.png" alt="Pixel-art portrait of teacher Kwan Yi">
+            <svg viewBox="0 0 1254 1254" shape-rendering="crispEdges" aria-hidden="true">
           <ellipse cx="690" cy="548" rx="80" ry="30" fill="#f1c19a"/>
           <path d="M610 575 Q690 515 775 560" fill="none" stroke="#5a1010" stroke-width="22" stroke-linecap="square"/>
           <polygon points="560,285 745,345 740,395 555,335" fill="#140a0a"/>
@@ -123,14 +141,23 @@
             <g stroke="#e8261c" stroke-width="18"><path d="M-14 -58 L-58 -58 L-58 -14"/><path d="M14 -58 L58 -58 L58 -14"/><path d="M-14 58 L-58 58 L-58 14"/><path d="M14 58 L58 58 L58 14"/></g>
           </g>
         </svg>
+          </div>
+        </div>
+        <svg class="seat" viewBox="0 0 60 28" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="0" width="7" height="16" fill="#3b2314"/><rect x="53" y="0" width="7" height="16" fill="#3b2314"/>
+          <rect x="3" y="8" width="54" height="9" fill="#9b2a3a"/><rect x="3" y="8" width="54" height="2" fill="#c4485a"/>
+          <rect x="3" y="17" width="54" height="2" fill="#000"/>
+          <rect x="7" y="19" width="5" height="9" fill="#3b2314"/><rect x="48" y="19" width="5" height="9" fill="#3b2314"/>
+        </svg>
       </div>
       <span class="name">Kwan Yi</span>
     </div>
-
     <div class="teacher" id="t2">
-      <div class="photo">
-        <img src="images/samuel.png" alt="Pixel-art portrait of teacher Samuel Gingher">
-        <svg viewBox="0 0 1254 1254" shape-rendering="crispEdges" aria-hidden="true">
+      <div class="chair">
+        <div class="back">
+          <div class="photo">
+            <img src="images/samuel.png" alt="Pixel-art portrait of teacher Samuel Gingher">
+            <svg viewBox="0 0 1254 1254" shape-rendering="crispEdges" aria-hidden="true">
           <ellipse cx="635" cy="515" rx="105" ry="45" fill="#f5c49c"/>
           <path d="M540 550 Q635 475 735 545" fill="none" stroke="#5a1010" stroke-width="26" stroke-linecap="square"/>
           <polygon points="465,285 600,335 596,385 460,335" fill="#2a1408"/>
@@ -140,33 +167,67 @@
             <g stroke="#e8261c" stroke-width="18"><path d="M-14 -58 L-58 -58 L-58 -14"/><path d="M14 -58 L58 -58 L58 -14"/><path d="M-14 58 L-58 58 L-58 14"/><path d="M14 58 L58 58 L58 14"/></g>
           </g>
         </svg>
+          </div>
+        </div>
+        <svg class="seat" viewBox="0 0 60 28" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="0" y="0" width="7" height="16" fill="#3b2314"/><rect x="53" y="0" width="7" height="16" fill="#3b2314"/>
+          <rect x="3" y="8" width="54" height="9" fill="#9b2a3a"/><rect x="3" y="8" width="54" height="2" fill="#c4485a"/>
+          <rect x="3" y="17" width="54" height="2" fill="#000"/>
+          <rect x="7" y="19" width="5" height="9" fill="#3b2314"/><rect x="48" y="19" width="5" height="9" fill="#3b2314"/>
+        </svg>
       </div>
       <span class="name">Samuel Gingher</span>
     </div>
-  </section>
+    </section>
+
+    <div class="piano-wrap">
+      <div class="rug"></div>
+      <svg class="piano" viewBox="0 0 420 205" shape-rendering="crispEdges" role="img" aria-label="Black Steinway grand piano with its lid open">
+      <ellipse cx="250" cy="199" rx="172" ry="6" fill="rgba(0,0,0,.4)"/>
+      <!-- bench -->
+      <rect x="6" y="136" width="6" height="54" fill="#0b0b10"/><rect x="48" y="136" width="6" height="54" fill="#0b0b10"/>
+      <rect x="5" y="190" width="8" height="5" fill="#c9a24a"/><rect x="47" y="190" width="8" height="5" fill="#c9a24a"/>
+      <rect x="2" y="126" width="56" height="10" fill="#0b0b10"/><rect x="2" y="126" width="56" height="2" fill="#4a4a5a"/>
+      <!-- legs -->
+      <polygon points="250,136 262,136 260,186 252,186" fill="#17171e"/>
+      <polygon points="120,136 134,136 131,190 123,190" fill="#0b0b10"/><rect x="120" y="190" width="14" height="6" fill="#c9a24a"/>
+      <polygon points="372,136 386,136 383,190 375,190" fill="#0b0b10"/><rect x="372" y="190" width="14" height="6" fill="#c9a24a"/>
+      <!-- lid, open -->
+      <polygon points="122,108 396,108 372,32 150,14" fill="#0b0b10"/>
+      <polygon points="230,14 262,16 236,108 204,108" fill="rgba(255,255,255,.07)"/>
+      <polygon points="300,24 316,26 300,108 282,108" fill="rgba(255,255,255,.07)"/>
+      <polyline points="150,14 372,32 396,108" fill="none" stroke="#4a4a5a" stroke-width="2"/>
+      <!-- case -->
+      <path d="M110 108 H384 Q412 108 412 124 Q412 136 384 136 H110 Z" fill="#0b0b10"/>
+      <rect x="110" y="108" width="274" height="3" fill="#4a4a5a"/>
+      <rect x="110" y="132" width="274" height="4" fill="#1d1d26"/>
+      <text x="247" y="125" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="7" fill="#c9a24a">STEINWAY &amp; SONS</text>
+      <!-- keyboard end -->
+      <rect x="62" y="126" width="52" height="6" fill="#0b0b10"/>
+      <rect x="64" y="118" width="46" height="8" fill="#fff6e0"/>
+      <rect x="70" y="118" width="1" height="8" fill="#bbb"/><rect x="76" y="118" width="1" height="8" fill="#bbb"/><rect x="82" y="118" width="1" height="8" fill="#bbb"/>
+      <rect x="88" y="118" width="1" height="8" fill="#bbb"/><rect x="94" y="118" width="1" height="8" fill="#bbb"/><rect x="100" y="118" width="1" height="8" fill="#bbb"/><rect x="106" y="118" width="1" height="8" fill="#bbb"/>
+      <rect x="68" y="118" width="3" height="5" fill="#000"/><rect x="74" y="118" width="3" height="5" fill="#000"/>
+      <rect x="86" y="118" width="3" height="5" fill="#000"/><rect x="92" y="118" width="3" height="5" fill="#000"/><rect x="98" y="118" width="3" height="5" fill="#000"/>
+    </svg>
+    </div>
+  </div>
 
   <section class="dialog" aria-live="polite">
     <span class="who" id="who">Teachers</span>
     <p id="line">Press the red button and we will pick your next scale.</p>
   </section>
 
-  <section class="controls">
-    <div class="main-row">
-      <button id="go" type="button">What scale should I play?</button>
-      <button id="skip" type="button" disabled>Skip</button>
-    </div>
-    <div class="modes" role="group" aria-label="Order">
-      <button type="button" data-mode="shuffle" aria-pressed="true">Shuffle</button>
-      <button type="button" data-mode="chromatic" aria-pressed="false">Chromatic</button>
-      <button type="button" data-mode="diatonic" aria-pressed="false">Diatonic, then chromatic</button>
-    </div>
-    <div class="status" id="status"></div>
-    <div class="chips" id="chips" aria-label="Scales played this round"></div>
-    <button class="reset" id="reset" type="button">Start the round over</button>
-  </section>
+  <div class="main-row">
+    <button id="go" type="button">What scale should I play?</button>
+    <button id="skip" type="button" disabled>Skip</button>
+  </div>
 </main>
 
-<div class="piano" aria-hidden="true"><div class="keys" id="keys"></div></div>
+<div class="corner">
+  <button id="mode" type="button"></button>
+  <button id="reset" type="button">Restart</button>
+</div>
 
 <script>
 /* ---------- Scale data ---------- */
@@ -174,16 +235,21 @@ const REL = {
   "C":"A","Db":"Bb","D":"B","Eb":"C","E":"C#","F":"D",
   "F#":"D#","G":"E","Ab":"F","A":"F#","Bb":"G","B":"G#"
 };
-const PC = {C:0,Db:1,D:2,Eb:3,E:4,F:5,"F#":6,G:7,Ab:8,A:9,Bb:10,B:11};
-const MAJOR_STEPS=[0,2,4,5,7,9,11];
 const CHROMATIC = ["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const DIATONIC_FIRST = ["C","D","E","F","G","A","B","Db","Eb","F#","Ab","Bb"];
 
+/* ---------- Modes: one button cycles through them ---------- */
+const MODES = [
+  {id:"shuffle",   label:"Shuffle"},
+  {id:"chromatic", label:"Chromatic"},
+  {id:"diatonic",  label:"Diatonic, then chromatic"}
+];
+let modeIndex = 0;
+
 /* ---------- Round state ---------- */
-let mode = "shuffle";
-let queue = [];     // scales not yet given
-let current = null; // scale on screen now
-let done = [];      // scales finished this round (not skipped)
+let queue = [];
+let current = null;
+let done = [];
 let lastSpeaker = -1;
 let typer = null, angerTimer = null;
 
@@ -193,52 +259,18 @@ function shuffled(arr){
   return a;
 }
 function newRound(){
-  queue = mode==="shuffle" ? shuffled(CHROMATIC)
-        : mode==="chromatic" ? CHROMATIC.slice()
+  const id = MODES[modeIndex].id;
+  queue = id==="shuffle" ? shuffled(CHROMATIC)
+        : id==="chromatic" ? CHROMATIC.slice()
         : DIATONIC_FIRST.slice();
   current = null; done = [];
   render();
 }
-
-/* ---------- Chips + status ---------- */
-const chipsEl = document.getElementById("chips");
-CHROMATIC.forEach(k=>{
-  const c=document.createElement("div"); c.className="chip"; c.dataset.k=k; c.textContent=k; chipsEl.appendChild(c);
-});
 function render(){
-  const label = {shuffle:"Shuffle",chromatic:"Chromatic order",diatonic:"Diatonic order, then chromatic"}[mode];
-  const played = done.length;
-  document.getElementById("status").textContent = label+": "+played+"/12 played";
-  chipsEl.querySelectorAll(".chip").forEach(c=>{
-    c.classList.toggle("done",done.includes(c.dataset.k));
-    c.classList.toggle("cur",c.dataset.k===current);
-  });
   document.getElementById("skip").disabled = current===null;
-}
-
-/* ---------- Keyboard strip ---------- */
-const keysEl = document.getElementById("keys");
-const WHITE_PCS=[0,2,4,5,7,9,11];
-const BLACK_AFTER={0:1,2:3,5:6,7:8,9:10};
-const NUM_WHITE = 15;
-const whiteEls=[], blackEls=[];
-for(let i=0;i<NUM_WHITE;i++){
-  const w=document.createElement("div"); w.className="w"; keysEl.appendChild(w);
-  whiteEls.push({el:w,pc:WHITE_PCS[i%7]});
-}
-for(let i=0;i<NUM_WHITE-1;i++){
-  const wpc=WHITE_PCS[i%7];
-  if(BLACK_AFTER[wpc]!==undefined){
-    const b=document.createElement("div"); b.className="b";
-    b.style.left=((i+1)/NUM_WHITE*100)+"%";
-    keysEl.appendChild(b);
-    blackEls.push({el:b,pc:BLACK_AFTER[wpc]});
-  }
-}
-function lightKeys(key){
-  const set = key ? new Set(MAJOR_STEPS.map(s=>(PC[key]+s)%12)) : new Set();
-  whiteEls.forEach(k=>k.el.classList.toggle("lit",set.has(k.pc)));
-  blackEls.forEach(k=>k.el.classList.toggle("lit",set.has(k.pc)));
+  const m = document.getElementById("mode");
+  m.textContent = "Mode: " + MODES[modeIndex].label;
+  m.setAttribute("aria-label","Order mode: "+MODES[modeIndex].label+". Press to switch.");
 }
 
 /* ---------- Talking ---------- */
@@ -278,7 +310,6 @@ function scaleText(major){
 /* ---------- Actions ---------- */
 function give(prefixPlain, prefixHtml){
   current = queue.shift();
-  lightKeys(current);
   const s = scaleText(current);
   setSpeaker(pickSpeaker());
   say((prefixPlain||"")+s.plain, (prefixHtml||"")+s.html);
@@ -288,16 +319,12 @@ function give(prefixPlain, prefixHtml){
 function next(){
   setAngry(false);
   if(current!==null){ done.push(current); current=null; }
-  if(queue.length===0){
-    if(done.length===12){ // finished every scale
-      lightKeys(null);
-      setSpeaker(pickSpeaker());
-      say("That is all 12 major scales and all 12 relative minors. Well done! Press the button for a new round.",
-          "That is all <span class='scale'>12 major scales</span> and all <span class='scale'>12 relative minors</span>. Well done! Press the button for a new round.");
-      newRound();
-      render();
-      return;
-    }
+  if(queue.length===0 && done.length===12){
+    setSpeaker(pickSpeaker());
+    say("That is all 12 major scales and all 12 relative minors. Well done! Press the button for a new round.",
+        "That is all <span class='scale'>12 major scales</span> and all <span class='scale'>12 relative minors</span>. Well done! Press the button for a new round.");
+    newRound();
+    return;
   }
   give();
 }
@@ -306,14 +333,13 @@ function skip(){
   if(current===null) return;
   const skipped=current;
   setAngry(true);
-  if(queue.length===0){ // last scale of the round: nothing to swap in
+  if(queue.length===0){
     setSpeaker(pickSpeaker());
     say("No skipping the last one! Play the "+skipped+" major scale and its relative minor, "+REL[skipped]+" minor.",
         "No skipping the last one! Play the <span class='scale'>"+skipped+" major</span> scale and its relative minor, <span class='scale'>"+REL[skipped]+" minor</span>.");
     return;
   }
-  // send the skipped scale back into the round so none are lost
-  if(mode==="shuffle") queue.splice(1+Math.floor(Math.random()*queue.length),0,skipped);
+  if(MODES[modeIndex].id==="shuffle") queue.splice(1+Math.floor(Math.random()*queue.length),0,skipped);
   else queue.push(skipped);
   give("Skipping "+skipped+"? It is coming back! ",
        "Skipping <span class='scale'>"+skipped+"</span>? It is coming back! ");
@@ -323,16 +349,13 @@ function skip(){
 document.getElementById("go").addEventListener("click",next);
 document.getElementById("skip").addEventListener("click",skip);
 document.getElementById("reset").addEventListener("click",()=>{
-  setAngry(false); lightKeys(null); newRound();
-  document.getElementById("line").textContent="Round reset. Press the red button for your first scale.";
+  setAngry(false); newRound();
+  document.getElementById("line").textContent="Restarted. Press the red button for your first scale.";
 });
-document.querySelectorAll(".modes button").forEach(b=>{
-  b.addEventListener("click",()=>{
-    mode=b.dataset.mode;
-    document.querySelectorAll(".modes button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-    setAngry(false); lightKeys(null); newRound();
-    document.getElementById("line").textContent="New order picked. Press the red button to begin.";
-  });
+document.getElementById("mode").addEventListener("click",()=>{
+  modeIndex=(modeIndex+1)%MODES.length;
+  setAngry(false); newRound();
+  document.getElementById("line").textContent="Mode changed to "+MODES[modeIndex].label.toLowerCase()+". Press the red button to begin.";
 });
 newRound();
 </script>
